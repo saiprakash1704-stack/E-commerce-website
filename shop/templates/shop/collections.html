@@ -1,0 +1,57 @@
+{% extends 'shop/layouts/main.html' %}
+{% load static %}
+
+{% block title %}
+Collections
+{% endblock title %}
+
+{% block content %}
+
+<section class="bg-light py-2 my-3">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-12">
+                <h4 class="mb-3">Categories</h4>
+                <hr>
+                {% include 'shop/inc/message.html' %}
+            </div>
+
+            {% for item in category %}
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+                <div class="card shadow-sm border-0 flex-fill h-100">
+
+                    <a href="{% url 'products_by_category' item.id %}" class="text-decoration-none">
+
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}"
+                             class="card-img-top"
+                             alt="{{ item.name }}"
+                             style="height: 220px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/no-image.png' %}"
+                             class="card-img-top"
+                             alt="No image"
+                             style="height: 220px; object-fit: cover;">
+                        {% endif %}
+
+                        <div class="card-body text-center">
+                            <h5 class="card-title text-primary mb-2">
+                                {{ item.name }}
+                            </h5>
+
+                            <p class="card-text text-muted small">
+                                {{ item.description|truncatewords:15 }}
+                            </p>
+                        </div>
+
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

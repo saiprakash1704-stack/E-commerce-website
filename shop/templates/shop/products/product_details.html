@@ -1,0 +1,76 @@
+{% extends 'shop/layouts/main.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | Ahaguru{% endblock title %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/product_details.css' %}">
+
+<section class="py-5 mt-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="card border-0 shadow-sm p-4">
+                    <div class="row align-items-center g-4">
+
+                        <!-- Product Image -->
+                        <div class="col-md-5 text-center">
+                            <div class="position-relative">
+                                {% if product.trending %}
+                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2">HOT</span>
+                                {% endif %}
+                                <img src="{{ product.product_image.url }}" 
+                                     alt="{{ product.name }}" 
+                                     class="img-fluid rounded shadow-sm"
+                                     style="object-fit: contain; height: 300px; width: 100%; background-color: #f8f9fa;">
+                            </div>
+                        </div>
+
+                        <!-- Product Details -->
+                        <div class="col-md-7">
+                            <h3 class="fw-semibold mb-2 text-primary">{{ product.name }}</h3>
+                            <p class="text-muted small mb-2">
+                                Category: <strong>{{ product.category.name }}</strong>
+                            </p>
+                            <hr>
+
+                            <div class="mb-3">
+                                <span class="text-success fw-bold fs-5">
+                                    ₹{{ product.selling_price|stringformat:"d" }}
+                                </span>
+                            </div>
+
+                            <p class="text-secondary mb-4" style="line-height: 1.6;">
+                                {{ product.description }}
+                            </p>
+
+                            <!-- Quantity -->
+                            <div class="d-flex align-items-center mb-3">
+                                <button class="btn btn-outline-secondary btn-sm" id="btnMinus">-</button>
+                                <input type="text" id="txtQty"
+                                       class="form-control form-control-sm text-center mx-2"
+                                       value="1" readonly style="width: 60px;">
+                                <button class="btn btn-outline-secondary btn-sm" id="btnPlus">+</button>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex flex-wrap gap-3">
+                                <button class="btn btn-primary flex-fill" id="btnCart">
+                                    <i class="fa fa-shopping-cart me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-outline-danger flex-fill" id="btnFav">
+                                    <i class="fa fa-heart me-2"></i>Add to Favourites
+                                </button>
+                            </div>
+
+                            <input type="hidden" id="pid" value="{{ product.id }}">
+                            {% csrf_token %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

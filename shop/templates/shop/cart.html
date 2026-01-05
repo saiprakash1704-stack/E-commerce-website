@@ -1,0 +1,71 @@
+{% extends 'shop/layouts/main.html' %}
+{% load static %}
+
+{% block title %}
+    Cart
+{% endblock title %}
+
+{% block content %}
+<section class="bg-light py-4 my-5" style="min-height: 600px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h4 class="mb-3">Your Cart Items</h4>
+                <hr style="border-color: white;">
+            </div>
+
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in cart %}
+                    <tr>
+                        <td>
+                            <img src="{{ item.product.product_image.url }}" height="75px" alt="{{ item.product.name }}">
+                        </td>
+                        <td>{{ item.product.name }}</td>
+                        <td>Rs. {{ item.product.selling_price|stringformat:'d' }}</td>
+                        <td>{{ item.product_qty }}</td>
+                        <td>Rs. {{ item.total_cost|stringformat:'d' }}</td>
+                        <td>
+                            <a href="{% url 'remove_cart' item.id %}"
+                               onclick="return confirm('Are you sure you want to remove this item?')"
+                               class="btn btn-danger btn-sm">
+                                <i class="fa fa-trash"></i> Remove
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Your cart is empty.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if cart %}
+            <div class="text-end mt-4">
+                <h5>
+                    <strong>Total Amount:</strong>
+                    Rs. {{ total_amount }}
+                </h5>
+
+                <a href="{% url 'checkout' %}?amount={{ total_amount }}"
+                   class="btn btn-success mt-3">
+                    Proceed to Checkout
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock content %}

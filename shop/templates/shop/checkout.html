@@ -1,0 +1,195 @@
+{% extends 'shop/layouts/main.html' %}
+{% load static %}
+
+{% block title %}Checkout{% endblock title %}
+
+{% block content %}
+
+<div class="container mt-5 pt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-10">
+
+            <div class="card shadow-lg border-0 rounded-4 p-4">
+
+                <h3 class="fw-bold text-center mb-2">Secure Checkout</h3>
+                <p class="text-center text-muted">Enter your details to complete payment</p>
+                <hr>
+
+                <!-- ORDER SUMMARY -->
+                <div class="text-center mb-4">
+                    <p class="fs-5 text-secondary mb-1">Total Payable</p>
+                    <h1 class="fw-bold text-success display-6">₹{{ amount_display }}</h1>
+                    <p class="text-muted small mt-2"><b>Order ID:</b> {{ order_id }}</p>
+                </div>
+
+                <!-- FORM -->
+                <form id="checkoutForm" novalidate method="POST">
+                    {% csrf_token %}
+
+                    <div class="bg-light p-4 rounded-3 border mb-4">
+                        <h5 class="fw-bold mb-3">Delivery Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" id="fullname" class="form-control" required>
+                            <small id="nameError" class="text-danger d-none">Enter a valid full name</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number *</label>
+                            <input type="text" id="phone" class="form-control" maxlength="10" required>
+                            <small id="phoneError" class="text-danger d-none">Enter a valid 10-digit mobile number</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" id="email" class="form-control" required>
+                            <small id="emailError" class="text-danger d-none">Enter a valid email address</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Address *</label>
+                            <textarea id="address" class="form-control" rows="3" required></textarea>
+                            <small id="addressError" class="text-danger d-none">Address must be at least 10 characters</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City *</label>
+                                <input type="text" id="city" class="form-control" required>
+                                <small id="cityError" class="text-danger d-none">Enter a valid city</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">State *</label>
+                                <input type="text" id="state" class="form-control" required>
+                                <small id="stateError" class="text-danger d-none">Enter a valid state</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Pincode *</label>
+                            <input type="text" id="pincode" class="form-control" maxlength="6" required>
+                            <small id="pincodeError" class="text-danger d-none">Enter a valid 6-digit pincode</small>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button id="payBtn" class="btn btn-primary btn-lg px-5 py-2 shadow-sm" disabled>
+                            Pay ₹{{ amount_display }}
+                        </button>
+                    </div>
+
+                </form>
+
+                <!-- RAZORPAY SCRIPT -->
+                <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+                <!-- VALIDATION + RAZORPAY SCRIPT -->
+                <script>
+
+                    const form = document.getElementById("checkoutForm");
+                    const payBtn = document.getElementById("payBtn");
+
+                    // Function to get CSRF token
+                    function getCSRFToken() {
+                        return document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    }
+
+                    // Regex Patterns
+                    const patterns = {
+                        name: /^[A-Za-z\s-]{3,}$/,
+                        phone: /^[6-9]\d{9}$/,
+                        email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        city: /^[A-Za-z\s-]{2,}$/,
+                        state: /^[A-Za-z\s-]{2,}$/,
+                        pincode: /^[1-9][0-9]{5}$/
+                    };
+
+                    function validateField(id, pattern, errorId) {
+                        const value = document.getElementById(id).value.trim();
+                        const isValid = pattern.test(value);
+                        document.getElementById(errorId).classList.toggle("d-none", isValid);
+                        return isValid;
+                    }
+
+                    function validateAddress() {
+                        const value = address.value.trim();
+                        const isValid = value.length >= 10;
+                        addressError.classList.toggle("d-none", isValid);
+                        return isValid;
+                    }
+
+                    function validateAll() {
+                        let valid =
+                            validateField("fullname", patterns.name, "nameError") &&
+                            validateField("phone", patterns.phone, "phoneError") &&
+                            validateField("email", patterns.email, "emailError") &&
+                            validateAddress() &&
+                            validateField("city", patterns.city, "cityError") &&
+                            validateField("state", patterns.state, "stateError") &&
+                            validateField("pincode", patterns.pincode, "pincodeError");
+
+                        payBtn.disabled = !valid;
+                    }
+
+                    form.addEventListener("input", validateAll);
+
+                    // Razorpay Payment
+                    payBtn.onclick = function (e) {
+                        e.preventDefault();
+
+                        validateAll();
+                        if (payBtn.disabled) {
+                            alert("Please correct the highlighted errors");
+                            return;
+                        }
+
+                        const formData = new URLSearchParams({
+                            fullname: fullname.value,
+                            email: email.value,
+                            phone: phone.value,
+                            address: address.value,
+                            city: city.value,
+                            state: state.value,
+                            pincode: pincode.value,
+                        });
+
+                        fetch("/create-order/", {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": getCSRFToken(),
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+                            body: formData
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+
+                            var options = {
+                                "key": "{{ key_id }}",
+                                "amount": data.amount,
+                                "currency": "INR",
+                                "name": "Amazon",
+                                "order_id": data.order_id,
+
+                                "handler": function (response) {
+                                    alert("Payment successful!");
+                                    window.location.href = "/clear-cart/";
+                                }
+                            };
+
+                            var rzp = new Razorpay(options);
+                            rzp.open();
+                        });
+                    }
+
+                </script>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
